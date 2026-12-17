@@ -1,0 +1,210 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --theme-primary: #1B365D;
+  --theme-primary-dark: #122540;
+  --theme-primary-light: #274B7A;
+  --theme-accent: #C59B38;
+  --theme-accent-dark: #A67E23;
+  --theme-bg: #FDFBF7;
+  --theme-font-body: 'Sarabun', 'Prompt', sans-serif;
+  --theme-font-display: 'Prompt', 'Sarabun', sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--theme-font-body);
+    background-color: var(--theme-bg);
+    color: var(--theme-primary-dark);
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--theme-font-display);
+  }
+}
+
+/* Senior-friendly large form controls */
+.input-senior {
+  @apply w-full rounded-xl border-2 border-navy-100 bg-white px-4 py-3.5 text-lg text-navy-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-4 focus:ring-gold-100;
+}
+.input-senior:focus {
+  border-color: var(--theme-accent);
+}
+
+.label-senior {
+  @apply block font-display text-lg font-semibold mb-1.5;
+  color: var(--theme-primary);
+}
+
+.helper-senior {
+  @apply text-base text-slate-600 mb-2 leading-relaxed;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-display text-lg font-semibold text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+  background-color: var(--theme-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--theme-primary-light);
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-display text-lg font-semibold text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+  background-color: var(--theme-accent);
+}
+.btn-gold:hover:not(:disabled) {
+  background-color: var(--theme-accent-dark);
+}
+
+.theme-header {
+  background-color: var(--theme-primary-dark);
+  border-bottom: 4px solid var(--theme-accent);
+}
+
+.theme-binary-bar {
+  background: linear-gradient(90deg, var(--theme-primary-dark), var(--theme-primary) 65%, var(--theme-accent));
+}
+
+.btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-navy-200 bg-white px-6 py-3.5 font-display text-lg font-semibold text-navy-800 transition-all hover:bg-cream-100 hover:border-navy-600 active:scale-[0.99] disabled:opacity-50;
+}
+
+.card-elegant {
+  @apply rounded-2xl border border-gold-200/70 bg-white shadow-sm;
+}
+
+/* Animated Lotus Breeze (ดอกบัวไหวตามสายลมแบบต่อเนื่อง) */
+@keyframes lotus-breeze-left {
+  0%, 100% {
+    transform: rotate(-3.5deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(4deg) translateX(3px);
+  }
+}
+
+@keyframes lotus-breeze-mid {
+  0%, 100% {
+    transform: rotate(-2.5deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(4.5deg) translateX(4px);
+  }
+}
+
+@keyframes lotus-breeze-right {
+  0%, 100% {
+    transform: rotate(-4deg) translateX(-1px);
+  }
+  50% {
+    transform: rotate(3deg) translateX(3px);
+  }
+}
+
+@keyframes leaf-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.lotus-sway-1 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lotus-breeze-left 4.2s ease-in-out infinite;
+}
+
+.lotus-sway-2 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lotus-breeze-mid 4.8s ease-in-out 0.7s infinite;
+}
+
+.lotus-sway-3 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lotus-breeze-right 5.3s ease-in-out 1.4s infinite;
+}
+
+.lotus-sway-4 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: lotus-breeze-mid 4.5s ease-in-out 2.1s infinite;
+}
+
+.leaf-bob {
+  animation: leaf-float 5s ease-in-out infinite;
+}
+
+/* Custom Preloader: Blooming Lotus & Tribute Filmstrip */
+@keyframes loader-petal-breathe {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes loader-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes filmstrip-slide {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-petal-breathe {
+  animation: loader-petal-breathe 2.6s ease-in-out infinite;
+}
+
+.animate-loader-orbit {
+  animation: loader-orbit 7s linear infinite;
+}
+
+.animate-filmstrip {
+  display: flex;
+  width: max-content;
+  animation: filmstrip-slide 4.5s linear infinite;
+}
+
+/* Print-friendly PDF styling */
+@media print {
+  body {
+    background: #ffffff !important;
+    font-size: 14px !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
