@@ -16,9 +16,6 @@ create table if not exists public.admin_users (
 
 alter table public.admin_users add column if not exists full_name text not null default '';
 
-alter table public.retirees add column if not exists drive_folder_url text default '';
-alter table public.retirees add column if not exists custom_answers jsonb not null default '{}'::jsonb;
-
 -- 2. ตารางตั้งค่าระบบ (เช่น ปีงบประมาณปัจจุบัน, จำนวนเป้าหมาย และลิงก์ Google Drive สำหรับอัปโหลดรูปเพิ่มเติม)
 create table if not exists public.system_settings (
   id int primary key default 1 check (id = 1),
