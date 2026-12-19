@@ -22,6 +22,7 @@ import AppFooter from './AppFooter'
 import IsanBackgroundPattern from './IsanBackgroundPattern'
 import { mergeUiConfig } from '../lib/themeConfig'
 import { getFormSchema } from '../lib/formSchema'
+import { sanitizeExternalUrl } from '../lib/supabase'
 import {
   deleteRetireePhoto,
   saveRetireeProfile,
@@ -103,6 +104,10 @@ export default function RetireeForm({
     initialRetiree.status === 'submitted' ? 'thankyou' : 'step'
   )
   const [stepIndex, setStepIndex] = useState(0)
+  const [pdpaAccepted, setPdpaAccepted] = useState(
+    Boolean(initialRetiree.custom_answers?._pdpa_accepted) ||
+      initialRetiree.status === 'submitted'
+  )
   const [saving, setSaving] = useState(false)
   const [uploadingPortrait, setUploadingPortrait] = useState(false)
   const [uploadingMemories, setUploadingMemories] = useState(false)
@@ -110,6 +115,9 @@ export default function RetireeForm({
   const [draftSavedAt, setDraftSavedAt] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
+  const safeDriveUrl = sanitizeExternalUrl(
+    initialRetiree.drive_folder_url || settings?.google_drive_url
+  )
   const refYearBE = settings?.event_year_be || getCurrentYearBE()
   const computedYears = calculateYearsOfService(form.start_year_be, refYearBE)
 
@@ -312,10 +320,41 @@ export default function RetireeForm({
   }
 
   const handleFinalSubmit = async () => {
-    const ok = await persistProgress('submitted')
-    if (ok) {
+    if (!pdpaAccepted) {
+      setErrorMessage(
+        'กรุณาติ๊กช่องยินยอมให้เก็บและใช้ข้อมูลเพื่อการจัดทำวิดีโองานเกษียณอายุ (PDPA) ก่อนกดยืนยันส่งครับ'
+      )
+      return
+    }
+    // บันทึกหลักฐานการยินยอม PDPA พร้อมวันเวลาลงใน custom_answers
+    const nextForm = {
+      ...form,
+      custom_answers: {
+        ...(form.custom_answers || {}),
+        _pdpa_accepted: true,
+        _pdpa_accepted_at: new Date().toISOString(),
+      },
+    }
+    setForm(nextForm)
+    setSaving(true)
+    setErrorMessage('')
+    try {
+      const payload = {
+        ...nextForm,
+        start_year_be: nextForm.start_year_be ? Number(nextForm.start_year_be) : null,
+        years_of_service: computedYears,
+        status: 'submitted',
+        submitted_at: new Date().toISOString(),
+      }
+      const updated = await saveRetireeProfile(initialRetiree.id, payload)
+      onUpdated?.(updated)
+      localStorage.removeItem(draftKey)
       setView('thankyou')
       window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setErrorMessage(err.message || 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -575,7 +614,7 @@ export default function RetireeForm({
         className="relative min-h-screen flex flex-col"
         style={{ backgroundColor: 'var(--theme-bg)' }}
       >
-        {ui.show_bg_pattern && <IsanBackgroundPattern />}
+        {ui.show_bg_pattern && <IsanBackgroundPattern theme={ui.graphic_theme} />}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-12">
           <div className="w-full max-w-2xl card-elegant p-8 sm:p-12 text-center shadow-xl border-2 border-gold-200">
             <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gold-100 text-gold-600 mb-6 ring-8 ring-gold-50">
@@ -604,8 +643,7 @@ export default function RetireeForm({
                     </span>
                   </div>
                 )}
-                {schema.photos?.show_drive_card !== false &&
-                  (initialRetiree.drive_folder_url || settings?.google_drive_url) && (
+                {schema.photos?.show_drive_card !== false && safeDriveUrl && (
                     <div className="flex justify-between">
                       <span className="text-slate-600">รูปภาพความทรงจำ:</span>
                       <span className="font-semibold text-navy-900">
@@ -645,7 +683,7 @@ export default function RetireeForm({
       className="relative min-h-screen flex flex-col"
       style={{ backgroundColor: 'var(--theme-bg)' }}
     >
-      {ui.show_bg_pattern && <IsanBackgroundPattern />}
+      {ui.show_bg_pattern && <IsanBackgroundPattern theme={ui.graphic_theme} />}
 
       {/* Sticky Top Navigation Bar */}
       <header className="theme-header sticky top-0 z-30 backdrop-blur-md text-white shadow-md">
@@ -806,6 +844,29 @@ export default function RetireeForm({
               {(currentStep.fields || [])
                 .filter((f) => f.enabled !== false)
                 .map((field) => renderField(field))}
+              {/* กล่องยินยอม PDPA ก่อนกดยืนยันส่งข้อมูล */}
+              <div className="mt-6 rounded-2xl border-2 border-navy-200 bg-navy-50/70 p-5">
+                <label className="flex items-start gap-3.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={pdpaAccepted}
+                    onChange={(e) => {
+                      setPdpaAccepted(e.target.checked)
+                      setErrorMessage('')
+                    }}
+                    className="w-6 h-6 mt-1 accent-navy-800 rounded cursor-pointer shrink-0"
+                  />
+                  <div className="text-base sm:text-lg text-navy-900 leading-relaxed">
+                    <span className="font-display font-bold block mb-1">
+                      การยินยอมให้เก็บรวบรวมและใช้ข้อมูลส่วนบุคคล (PDPA) <span className="text-red-600">*</span>
+                    </span>
+                    ข้าพเจ้ายินยอมให้ผู้ดูแลระบบและทีมงานจัดทำวิดีโองานเกษียณอายุ
+                    เก็บรวบรวม ใช้ และเผยแพร่ข้อมูลประวัติ ข้อความ และภาพถ่ายที่ส่งในระบบนี้
+                    เพื่อการจัดทำวิดีโอมุทิตาจิตและสื่อเชิดชูเกียรติในงานเกษียณอายุเท่านั้น
+                    โดยรับทราบว่าข้อมูลจะถูกลบออกจากระบบเมื่อเสร็จสิ้นการจัดงานประจำปี
+                  </div>
+                </label>
+              </div>
             </div>
           </section>
         )}
@@ -916,8 +977,7 @@ export default function RetireeForm({
             )}
 
             {/* ขั้นตอนที่ 4 ส่วนที่ 2: รูปภาพความทรงจำผ่าน Google Drive (ไม่กินพื้นที่ Supabase) */}
-            {schema.photos?.show_drive_card !== false &&
-              (initialRetiree.drive_folder_url || settings?.google_drive_url) && (
+            {schema.photos?.show_drive_card !== false && safeDriveUrl && (
                 <div className="card-elegant p-6 sm:p-8 bg-gradient-to-br from-gold-50/80 via-white to-navy-50/40 border-2 border-gold-300 space-y-5">
                   <div className="border-b border-gold-200 pb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -975,7 +1035,7 @@ export default function RetireeForm({
                       กดปุ่มด้านข้างเพื่อเปิดโฟลเดอร์ Google Drive แล้วเลือกอัปโหลดรูปภาพได้เลยครับ (อัปโหลดเสร็จแล้วกลับมาหน้านี้เพื่อกดไปขั้นตอนถัดไป)
                     </p>
                     <a
-                      href={initialRetiree.drive_folder_url || settings.google_drive_url}
+                      href={safeDriveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-gold shrink-0 py-4 px-7 text-lg shadow-lg whitespace-nowrap"
@@ -1067,8 +1127,7 @@ export default function RetireeForm({
                         </div>
                       )}
 
-                      {schema.photos?.show_drive_card !== false &&
-                        (initialRetiree.drive_folder_url || settings?.google_drive_url) && (
+                      {schema.photos?.show_drive_card !== false && safeDriveUrl && (
                           <div className="rounded-xl bg-white border border-gold-200 p-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
                               <p className="font-display font-semibold text-navy-900 text-base">
@@ -1079,7 +1138,7 @@ export default function RetireeForm({
                               </p>
                             </div>
                             <a
-                              href={initialRetiree.drive_folder_url || settings.google_drive_url}
+                              href={safeDriveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white font-display font-semibold text-sm"
@@ -1094,6 +1153,29 @@ export default function RetireeForm({
                   </ReviewSection>
                 )
               })}
+              {/* กล่องยินยอม PDPA ก่อนกดยืนยันส่งข้อมูล */}
+              <div className="mt-6 rounded-2xl border-2 border-navy-200 bg-navy-50/70 p-5">
+                <label className="flex items-start gap-3.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={pdpaAccepted}
+                    onChange={(e) => {
+                      setPdpaAccepted(e.target.checked)
+                      setErrorMessage('')
+                    }}
+                    className="w-6 h-6 mt-1 accent-navy-800 rounded cursor-pointer shrink-0"
+                  />
+                  <div className="text-base sm:text-lg text-navy-900 leading-relaxed">
+                    <span className="font-display font-bold block mb-1">
+                      การยินยอมให้เก็บรวบรวมและใช้ข้อมูลส่วนบุคคล (PDPA) <span className="text-red-600">*</span>
+                    </span>
+                    ข้าพเจ้ายินยอมให้ผู้ดูแลระบบและทีมงานจัดทำวิดีโองานเกษียณอายุ
+                    เก็บรวบรวม ใช้ และเผยแพร่ข้อมูลประวัติ ข้อความ และภาพถ่ายที่ส่งในระบบนี้
+                    เพื่อการจัดทำวิดีโอมุทิตาจิตและสื่อเชิดชูเกียรติในงานเกษียณอายุเท่านั้น
+                    โดยรับทราบว่าข้อมูลจะถูกลบออกจากระบบเมื่อเสร็จสิ้นการจัดงานประจำปี
+                  </div>
+                </label>
+              </div>
             </div>
           </section>
         )}
@@ -1131,7 +1213,7 @@ export default function RetireeForm({
             <button
               type="button"
               onClick={handleFinalSubmit}
-              disabled={saving}
+              disabled={saving || !pdpaAccepted}
               className="btn-gold py-4 px-10 text-xl shadow-lg"
             >
               <CheckCircle2 className="w-6 h-6" />

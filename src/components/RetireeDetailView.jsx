@@ -17,6 +17,7 @@ import {
 } from '../lib/exportUtils'
 import { formatDateTimeThai, formatThaiDate } from '../lib/thaiDate'
 import { getAllCustomFields } from '../lib/formSchema'
+import { sanitizeExternalUrl } from '../lib/supabase'
 import AppFooter from './AppFooter'
 
 export default function RetireeDetailView({ retiree, settings, onBack }) {
@@ -55,6 +56,9 @@ export default function RetireeDetailView({ retiree, settings, onBack }) {
 
   const customFields = getAllCustomFields(settings)
   const customAnswers = retiree.custom_answers || {}
+  const safeDriveUrl = sanitizeExternalUrl(
+    retiree.drive_folder_url || settings?.google_drive_url
+  )
 
   const handlePrintPdf = () => {
     window.print()
@@ -180,6 +184,15 @@ export default function RetireeDetailView({ retiree, settings, onBack }) {
                   ? ` • ส่งข้อมูลเมื่อ: ${formatDateTimeThai(retiree.submitted_at)}`
                   : ''}
               </p>
+              {retiree.custom_answers?._pdpa_accepted && (
+                <p className="inline-flex items-center gap-1.5 text-sm font-display font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                  <CheckCircle2 className="w-4 h-4" />
+                  ยืนยันความยินยอม PDPA แล้ว
+                  {retiree.custom_answers?._pdpa_accepted_at
+                    ? ` (${formatDateTimeThai(retiree.custom_answers._pdpa_accepted_at)})`
+                    : ''}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -248,7 +261,7 @@ export default function RetireeDetailView({ retiree, settings, onBack }) {
           icon={Camera}
           title="4. รูปภาพความทรงจำสำหรับตัดต่อวิดีโอ"
         >
-          {(retiree.drive_folder_url || settings?.google_drive_url) && (
+          {safeDriveUrl && (
             <div className="no-print mb-5 rounded-xl bg-gold-50 border border-gold-200 p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-display font-bold text-navy-900 text-base">
@@ -261,7 +274,7 @@ export default function RetireeDetailView({ retiree, settings, onBack }) {
                 </p>
               </div>
               <a
-                href={retiree.drive_folder_url || settings.google_drive_url}
+                href={safeDriveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gold py-2.5 px-5 text-base"

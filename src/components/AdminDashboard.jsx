@@ -337,7 +337,7 @@ export default function AdminDashboard({
       className="relative min-h-screen flex flex-col"
       style={{ backgroundColor: 'var(--theme-bg)' }}
     >
-      {ui.show_bg_pattern && <IsanBackgroundPattern />}
+      {ui.show_bg_pattern && <IsanBackgroundPattern theme={ui.graphic_theme} />}
       {/* Sticky Top Header */}
       <header className="theme-header sticky top-0 z-30 backdrop-blur-md text-white shadow-md">
         <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">

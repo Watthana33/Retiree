@@ -5,7 +5,15 @@ import { mergeUiConfig } from '../lib/themeConfig'
 const BINARY_STREAM =
   '01000011 01001111 01001101 01010100 01000101 01000011 01001000  •  01010001010  •  10110010101  •  01000011 01001111 01001101 01010100 01000101 01000011 01001000  •  01010001010  •  10101101001  •  01010001010  •  01000011 01001111 01001101 01010100 01000101 01000011 01001000'
 
-function GraphicLotus({
+/**
+ * ดอกไม้สไตล์กราฟิก (Vector Graphic) ที่ไหวเอนตามสายลมได้ 4 ชนิดตามธีม:
+ * - 'banchiang': ดอกบัวแดง
+ * - 'orchid': ดอกกล้วยไม้
+ * - 'dokjan': ดอกจาน (ทองกวาว)
+ * - 'marigold': ดอกดาวเรือง
+ */
+function GraphicFlower({
+  theme = 'banchiang',
   x,
   y,
   scale = 1,
@@ -18,32 +26,94 @@ function GraphicLotus({
       <g className={swayClass}>
         <path
           d={`M0 ${stemHeight} Q-3 ${stemHeight * 0.5} 0 0`}
-          stroke="#2E6B5E"
+          stroke={theme === 'dokjan' ? '#4D5D2B' : '#2E6B5E'}
           strokeWidth="3.2"
           strokeLinecap="round"
           fill="none"
         />
-        {isBud ? (
-          <g transform="translate(0, 2)">
-            <path d="M0 -24 C-11 -12 -10 2 0 8 C10 2 11 -12 0 -24 Z" fill="#C93B6B" />
-            <path d="M0 -20 C-6 -10 -6 1 0 6 C6 1 6 -10 0 -20 Z" fill="#EE729C" />
-            <path d="M-8 3 C-3 9 3 9 8 3 C4 10 -4 10 -8 3 Z" fill="#3B826E" />
-          </g>
-        ) : (
-          <g transform="translate(0, 2)">
-            <path d="M0 6 C-24 6 -36 -6 -38 -16 C-24 -16 -10 -6 0 6 Z" fill="#D94B7A" />
-            <path d="M0 6 C24 6 36 -6 38 -16 C24 -16 10 -6 0 6 Z" fill="#D94B7A" />
-            <path d="M0 5 C-18 0 -28 -16 -27 -27 C-14 -24 -4 -12 0 5 Z" fill="#EC6895" />
-            <path d="M0 5 C18 0 28 -16 27 -27 C14 -24 4 -12 0 5 Z" fill="#EC6895" />
-            <path d="M0 -34 C-11 -20 -11 -4 0 5 C11 -4 11 -20 0 -34 Z" fill="#F48FB1" />
-            <path d="M0 -28 C-7 -16 -7 -3 0 4 C7 -3 7 -16 0 -28 Z" fill="#FBC2D4" opacity="0.75" />
-            <ellipse cx="0" cy="-2" rx="6.5" ry="4" fill="#E5B94E" />
-            <circle cx="-3" cy="-3" r="1.2" fill="#FFF4CC" />
-            <circle cx="0" cy="-4" r="1.2" fill="#FFF4CC" />
-            <circle cx="3" cy="-3" r="1.2" fill="#FFF4CC" />
-            <path d="M-11 5 C-4 11 4 11 11 5 C5 12 -5 12 -11 5 Z" fill="#2E6B5E" />
-          </g>
-        )}
+
+        {/* 1. ดอกบัวแดง */}
+        {theme === 'banchiang' &&
+          (isBud ? (
+            <g transform="translate(0, 2)">
+              <path d="M0 -24 C-11 -12 -10 2 0 8 C10 2 11 -12 0 -24 Z" fill="#C93B6B" />
+              <path d="M0 -20 C-6 -10 -6 1 0 6 C6 1 6 -10 0 -20 Z" fill="#EE729C" />
+              <path d="M-8 3 C-3 9 3 9 8 3 C4 10 -4 10 -8 3 Z" fill="#3B826E" />
+            </g>
+          ) : (
+            <g transform="translate(0, 2)">
+              <path d="M0 6 C-24 6 -36 -6 -38 -16 C-24 -16 -10 -6 0 6 Z" fill="#D94B7A" />
+              <path d="M0 6 C24 6 36 -6 38 -16 C24 -16 10 -6 0 6 Z" fill="#D94B7A" />
+              <path d="M0 5 C-18 0 -28 -16 -27 -27 C-14 -24 -4 -12 0 5 Z" fill="#EC6895" />
+              <path d="M0 5 C18 0 28 -16 27 -27 C14 -24 4 -12 0 5 Z" fill="#EC6895" />
+              <path d="M0 -34 C-11 -20 -11 -4 0 5 C11 -4 11 -20 0 -34 Z" fill="#F48FB1" />
+              <path d="M0 -28 C-7 -16 -7 -3 0 4 C7 -3 7 -16 0 -28 Z" fill="#FBC2D4" opacity="0.75" />
+              <ellipse cx="0" cy="-2" rx="6.5" ry="4" fill="#E5B94E" />
+              <path d="M-11 5 C-4 11 4 11 11 5 C5 12 -5 12 -11 5 Z" fill="#2E6B5E" />
+            </g>
+          ))}
+
+        {/* 2. ดอกกล้วยไม้ */}
+        {theme === 'orchid' &&
+          (isBud ? (
+            <g transform="translate(0, 0)">
+              <ellipse cx="0" cy="-10" rx="8" ry="13" fill="#A21CAF" />
+              <ellipse cx="0" cy="-10" rx="4.5" ry="9" fill="#E879F9" />
+            </g>
+          ) : (
+            <g transform="translate(0, -6)">
+              <ellipse cx="-18" cy="14" rx="14" ry="5" transform="rotate(-24 -18 14)" fill="#2F855A" />
+              <ellipse cx="18" cy="14" rx="14" ry="5" transform="rotate(24 18 14)" fill="#2F855A" />
+              <ellipse cx="0" cy="-18" rx="8" ry="16" fill="#A21CAF" />
+              <ellipse cx="-18" cy="-4" rx="16" ry="10" transform="rotate(-14 -18 -4)" fill="#C026D3" />
+              <ellipse cx="18" cy="-4" rx="16" ry="10" transform="rotate(14 18 -4)" fill="#C026D3" />
+              <ellipse cx="-12" cy="12" rx="7" ry="14" transform="rotate(28 -12 12)" fill="#D946EF" />
+              <ellipse cx="12" cy="12" rx="7" ry="14" transform="rotate(-28 12 12)" fill="#D946EF" />
+              <path d="M-7 0 C-9 13 -5 21 0 22 C5 21 9 13 7 0 Z" fill="#581C87" />
+              <circle cx="0" cy="0" r="4.5" fill="#FDE047" />
+            </g>
+          ))}
+
+        {/* 3. ดอกจาน (ทองกวาว) */}
+        {theme === 'dokjan' &&
+          (isBud ? (
+            <g transform="translate(0, 0)">
+              <path d="M0 -20 C-9 -8 -8 4 0 9 C8 4 9 -8 0 -20 Z" fill="#EA580C" />
+              <path d="M-6 4 Q0 12 6 4 Z" fill="#713F12" />
+            </g>
+          ) : (
+            <g transform="translate(0, -4)">
+              {/* กลีบโค้งทรงดอกจาน 3 กลีบ */}
+              <path d="M0 4 C-16 0 -30 -10 -34 -22 C-18 -20 -6 -10 0 4 Z" fill="#EA580C" />
+              <path d="M0 4 C16 0 30 -10 34 -22 C18 -20 6 -10 0 4 Z" fill="#F97316" />
+              <path d="M0 -30 C-14 -18 -14 0 0 8 C14 0 14 -18 0 -30 Z" fill="#C2410C" />
+              <path d="M0 -24 C-8 -14 -8 -2 0 5 C8 -2 8 -14 0 -24 Z" fill="#FB923C" opacity="0.8" />
+              <path d="M-9 5 C-4 12 4 12 9 5 C4 9 -4 9 -9 5 Z" fill="#713F12" />
+            </g>
+          ))}
+
+        {/* 4. ดอกดาวเรือง */}
+        {theme === 'marigold' &&
+          (isBud ? (
+            <g transform="translate(0, 0)">
+              <circle cx="0" cy="-8" r="10" fill="#F59E0B" />
+              <circle cx="0" cy="-8" r="5" fill="#FDE047" />
+              <path d="M-8 0 Q0 10 8 0 Z" fill="#166534" />
+            </g>
+          ) : (
+            <g transform="translate(0, -8)">
+              {Array.from({ length: 10 }).map((_, pIdx) => (
+                <g key={pIdx} transform={`rotate(${pIdx * 36})`}>
+                  <path
+                    d="M-4 -6 L-7 -24 L-2 -21 L0 -27 L2 -21 L7 -24 L4 -6 Z"
+                    fill={pIdx % 2 === 0 ? '#F59E0B' : '#FBBF24'}
+                  />
+                </g>
+              ))}
+              <circle cx="0" cy="0" r="8.5" fill="#B45309" />
+              <circle cx="0" cy="0" r="5" fill="#FDE047" />
+            </g>
+          ))}
       </g>
     </g>
   )
@@ -59,8 +129,6 @@ function BanChiangPotterySVG({ className = '' }) {
     >
       <ellipse cx="72" cy="160" rx="42" ry="7" fill="#1B365D" opacity="0.16" />
       <ellipse cx="168" cy="160" rx="38" ry="7" fill="#1B365D" opacity="0.16" />
-
-      {/* หม้อบ้านเชียงทรงกลมลายก้นหอย */}
       <g>
         <path
           d="M36 74 C22 86 24 126 42 154 C46 160 98 160 102 154 C120 126 122 86 108 74 Z"
@@ -79,8 +147,6 @@ function BanChiangPotterySVG({ className = '' }) {
         />
         <path d="M98 92 C108 100 112 118 104 136" stroke="#B84321" strokeWidth="4" strokeLinecap="round" />
       </g>
-
-      {/* หม้อมีเชิงบ้านเชียง */}
       <g>
         <path
           d="M130 22 C136 32 144 44 144 62 L192 62 C192 44 200 32 206 22 Z"
@@ -136,12 +202,14 @@ export default function AppFooter({
 }) {
   const [showPrivacy, setShowPrivacy] = useState(false)
   const ui = mergeUiConfig(settings)
+  const gTheme = ui.graphic_theme || 'banchiang'
+  const contacts = Array.isArray(ui.footer_contacts) ? ui.footer_contacts : []
 
   const cleanTel = (phone) => String(phone || '').replace(/[^0-9+]/g, '')
 
   return (
     <footer className="no-print mt-auto relative z-10 overflow-hidden border-t border-gold-200">
-      {/* แถบตัวเลขดิจิตอล 01010001010 ยืดหยุ่นเต็มความกว้างทุกหน้าจอ */}
+      {/* แถบตัวเลขดิจิตอล 01010001010 */}
       <div className="theme-binary-bar w-full overflow-hidden py-2 border-b-2 border-gold-400/60 shadow-inner select-none">
         <div className="whitespace-nowrap text-center font-mono text-[11px] sm:text-xs md:text-sm tracking-[0.16em] sm:tracking-[0.22em] text-gold-100/80 px-2 overflow-hidden">
           {BINARY_STREAM}
@@ -149,51 +217,8 @@ export default function AppFooter({
       </div>
 
       {/* พื้นที่ Footer หลัก รองรับ Mobile / Tablet / iPad / PC */}
-      <div className="relative bg-gradient-to-b from-cream-50 via-gold-50/80 to-gold-100/70 pt-8 sm:pt-10 pb-24 sm:pb-28 md:pb-32 px-4 overflow-hidden">
-        {/* พื้นหลังลายก้นหอยและลายขิด */}
-        <svg
-          className="pointer-events-none absolute inset-0 w-full h-full opacity-20 sm:opacity-25"
-          preserveAspectRatio="xMidYMid slice"
-          viewBox="0 0 1440 360"
-          fill="none"
-        >
-          <path
-            d="M-30 140 C20 20 170 20 190 120 C205 190 120 220 90 165 C70 125 115 95 140 125"
-            stroke="#D4B059"
-            strokeWidth="18"
-            strokeLinecap="round"
-          />
-          <path
-            d="M140 -20 C220 30 260 120 225 200"
-            stroke="#EAD59E"
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          <path
-            d="M1470 140 C1420 20 1270 20 1250 120 C1235 190 1320 220 1350 165 C1370 125 1325 95 1300 125"
-            stroke="#D4B059"
-            strokeWidth="18"
-            strokeLinecap="round"
-          />
-          <path
-            d="M1300 -20 C1220 30 1180 120 1215 200"
-            stroke="#EAD59E"
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          {[
-            { cx: 170, cy: 190, s: 1 },
-            { cx: 1240, cy: 175, s: 0.9 },
-          ].map((d, idx) => (
-            <g key={idx} transform={`translate(${d.cx}, ${d.cy}) scale(${d.s})`} opacity="0.75">
-              <polygon points="0,-28 24,0 0,28 -24,0" stroke="#C59B38" strokeWidth="2.5" fill="#FFFDF7" fillOpacity="0.5" />
-              <polygon points="0,-17 14,0 0,17 -14,0" stroke="#C59B38" strokeWidth="2" fill="none" />
-              <polygon points="0,-7 6,0 0,7 -6,0" fill="#D4B059" />
-            </g>
-          ))}
-        </svg>
-
-        {/* เนื้อหาผู้พัฒนาและผู้ติดต่อ (ปรับแก้ได้จากหน้า Admin) */}
+      <div className="relative bg-gradient-to-b from-cream-50 via-gold-50/75 to-gold-100/65 pt-8 sm:pt-10 pb-24 sm:pb-28 md:pb-32 px-4 overflow-hidden">
+        {/* เนื้อหาผู้พัฒนาและรายชื่อผู้ดูแลระบบ (เพิ่ม/ลบได้ไม่จำกัดจากหน้า Admin) */}
         <div className="relative z-20 max-w-2xl mx-auto text-center space-y-2.5">
           <div className="inline-flex items-center justify-center gap-2.5 bg-white/85 backdrop-blur-sm px-4 py-1.5 rounded-full border border-gold-200 shadow-sm">
             <img
@@ -215,56 +240,35 @@ export default function AppFooter({
             {ui.footer_developer}
           </p>
 
-          {/* รายชื่อผู้ดูแลระบบ — จัดรูปแบบเท่ากันเป๊ะทุกขนาดหน้าจอ */}
-          <div className="pt-2 flex flex-col items-center gap-2.5 text-base sm:text-lg">
-            {ui.contact1_name && (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-navy-900">
-                <span className="inline-flex items-center gap-1.5">
-                  <Phone className="w-4 h-4 text-gold-600 shrink-0" />
-                  <span>{ui.contact1_name}</span>
-                  {ui.contact1_role && (
-                    <span className="text-slate-600 text-sm sm:text-base">
-                      ({ui.contact1_role})
+          {/* รายชื่อผู้ดูแลระบบแบบไดนามิก */}
+          {contacts.length > 0 && (
+            <div className="pt-2 flex flex-col items-center gap-2 text-base sm:text-lg">
+              {contacts.map((c, idx) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 && <div className="w-10 h-0.5 bg-gold-300 rounded-full" />}
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-navy-900">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Phone className="w-4 h-4 text-gold-600 shrink-0" />
+                      <span>{c.name}</span>
+                      {c.role && (
+                        <span className="text-slate-600 text-sm sm:text-base">
+                          ({c.role})
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                {ui.contact1_phone && (
-                  <a
-                    href={`tel:${cleanTel(ui.contact1_phone)}`}
-                    className="font-display font-bold text-navy-800 hover:text-gold-600 underline decoration-gold-400 underline-offset-4"
-                  >
-                    {ui.contact1_phone}
-                  </a>
-                )}
-              </div>
-            )}
-
-            {ui.contact1_name && ui.contact2_name && (
-              <div className="w-10 h-0.5 bg-gold-300 rounded-full" />
-            )}
-
-            {ui.contact2_name && (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-navy-900">
-                <span className="inline-flex items-center gap-1.5">
-                  <Phone className="w-4 h-4 text-gold-600 shrink-0" />
-                  <span>{ui.contact2_name}</span>
-                  {ui.contact2_role && (
-                    <span className="text-slate-600 text-sm sm:text-base">
-                      ({ui.contact2_role})
-                    </span>
-                  )}
-                </span>
-                {ui.contact2_phone && (
-                  <a
-                    href={`tel:${cleanTel(ui.contact2_phone)}`}
-                    className="font-display font-bold text-navy-800 hover:text-gold-600 underline decoration-gold-400 underline-offset-4"
-                  >
-                    {ui.contact2_phone}
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
+                    {c.phone && (
+                      <a
+                        href={`tel:${cleanTel(c.phone)}`}
+                        className="font-display font-bold text-navy-800 hover:text-gold-600 underline decoration-gold-400 underline-offset-4"
+                      >
+                        {c.phone}
+                      </a>
+                    )}
+                  </div>
+                </React.Fragment>
+              ))}
+            </div>
+          )}
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <button
@@ -289,12 +293,14 @@ export default function AppFooter({
           </div>
         </div>
 
-        {/* เครื่องปั้นดินเผาบ้านเชียงคู่ — แสดงสวยงามทุกขนาดจอ (Mobile, Tablet, iPad, PC) */}
-        <div className="pointer-events-none absolute right-2 sm:right-6 lg:right-16 bottom-3 sm:bottom-5 z-10 w-24 sm:w-32 md:w-40 lg:w-48 drop-shadow-md opacity-95">
-          <BanChiangPotterySVG className="w-full h-auto" />
-        </div>
+        {/* เครื่องปั้นดินเผาบ้านเชียง (แสดงเมื่อเลือกธีมบ้านเชียง) */}
+        {gTheme === 'banchiang' && (
+          <div className="pointer-events-none absolute right-2 sm:right-6 lg:right-16 bottom-3 sm:bottom-5 z-10 w-24 sm:w-32 md:w-40 lg:w-48 drop-shadow-md opacity-95">
+            <BanChiangPotterySVG className="w-full h-auto" />
+          </div>
+        )}
 
-        {/* ทะเลบัวแดง (เวอร์ชันมือถือ < 640px: องค์ประกอบพอดีจอมือถือ ดอกไม่ขาดขอบ) */}
+        {/* แถวดอกไม้ไหวตามสายลม (เวอร์ชันมือถือ < 640px) */}
         <div className="pointer-events-none sm:hidden absolute bottom-0 left-0 right-0 z-10 h-24">
           <svg
             className="w-full h-full overflow-visible"
@@ -302,24 +308,24 @@ export default function AppFooter({
             preserveAspectRatio="xMidYMax slice"
             fill="none"
           >
-            <path d="M0 94 Q105 84 210 94 T420 94 L420 120 L0 120 Z" fill="#D5E0EE" opacity="0.8" />
-            <path d="M0 105 Q105 97 210 105 T420 105 L420 120 L0 120 Z" fill="#1B365D" opacity="0.18" />
-            <g className="leaf-bob" opacity="0.85">
+            <path d="M0 94 Q105 84 210 94 T420 94 L420 120 L0 120 Z" fill="#D5E0EE" opacity="0.65" />
+            <path d="M0 105 Q105 97 210 105 T420 105 L420 120 L0 120 Z" fill="#1B365D" opacity="0.14" />
+            <g className="leaf-bob" opacity="0.82">
               <ellipse cx="55" cy="110" rx="34" ry="8" fill="#2F7A67" />
               <ellipse cx="155" cy="113" rx="36" ry="8" fill="#3B8D77" />
               <ellipse cx="265" cy="112" rx="34" ry="8" fill="#2F7A67" />
               <ellipse cx="365" cy="111" rx="32" ry="8" fill="#3B8D77" />
             </g>
-            <GraphicLotus x={44} y={76} scale={0.62} swayClass="lotus-sway-1" stemHeight={40} />
-            <GraphicLotus x={96} y={68} scale={0.72} swayClass="lotus-sway-2" stemHeight={48} />
-            <GraphicLotus x={150} y={84} scale={0.55} swayClass="lotus-sway-3" stemHeight={34} isBud />
-            <GraphicLotus x={215} y={82} scale={0.58} swayClass="lotus-sway-4" stemHeight={36} />
-            <GraphicLotus x={275} y={86} scale={0.52} swayClass="lotus-sway-1" stemHeight={32} isBud />
-            <GraphicLotus x={335} y={76} scale={0.62} swayClass="lotus-sway-2" stemHeight={42} />
+            <GraphicFlower theme={gTheme} x={44} y={76} scale={0.62} swayClass="lotus-sway-1" stemHeight={40} />
+            <GraphicFlower theme={gTheme} x={96} y={68} scale={0.72} swayClass="lotus-sway-2" stemHeight={48} />
+            <GraphicFlower theme={gTheme} x={150} y={84} scale={0.55} swayClass="lotus-sway-3" stemHeight={34} isBud />
+            <GraphicFlower theme={gTheme} x={215} y={82} scale={0.58} swayClass="lotus-sway-4" stemHeight={36} />
+            <GraphicFlower theme={gTheme} x={275} y={86} scale={0.52} swayClass="lotus-sway-1" stemHeight={32} isBud />
+            <GraphicFlower theme={gTheme} x={335} y={76} scale={0.62} swayClass="lotus-sway-2" stemHeight={42} />
           </svg>
         </div>
 
-        {/* ทะเลบัวแดง (เวอร์ชัน Tablet / iPad / PC >= 640px) */}
+        {/* แถวดอกไม้ไหวตามสายลม (เวอร์ชัน Tablet / iPad / PC >= 640px) */}
         <div className="pointer-events-none hidden sm:block absolute bottom-0 left-0 right-0 z-10 h-28 md:h-32 lg:h-36">
           <svg
             className="w-full h-full overflow-visible"
@@ -330,14 +336,14 @@ export default function AppFooter({
             <path
               d="M0 132 Q180 120 360 132 T720 132 T1080 132 T1440 132 L1440 165 L0 165 Z"
               fill="#D5E0EE"
-              opacity="0.75"
+              opacity="0.65"
             />
             <path
               d="M0 145 Q240 135 480 145 T960 145 T1440 145 L1440 165 L0 165 Z"
               fill="#1B365D"
-              opacity="0.18"
+              opacity="0.14"
             />
-            <g className="leaf-bob" opacity="0.85">
+            <g className="leaf-bob" opacity="0.82">
               <ellipse cx="95" cy="150" rx="44" ry="11" fill="#2F7A67" />
               <ellipse cx="220" cy="154" rx="50" ry="12" fill="#3B8D77" />
               <ellipse cx="385" cy="152" rx="42" ry="10" fill="#2F7A67" />
@@ -348,32 +354,31 @@ export default function AppFooter({
               <ellipse cx="1370" cy="150" rx="42" ry="11" fill="#2F7A67" />
             </g>
 
-            {/* กระจายดอกบัวอย่างสมดุลทั้งซ้าย กลาง และขวา เพื่อให้ Tablet/iPad เห็นสวยครบ */}
-            <GraphicLotus x={72} y={108} scale={0.78} swayClass="lotus-sway-1" stemHeight={52} />
-            <GraphicLotus x={148} y={92} scale={0.92} swayClass="lotus-sway-2" stemHeight={68} />
-            <GraphicLotus x={218} y={114} scale={0.72} swayClass="lotus-sway-3" stemHeight={46} />
-            <GraphicLotus x={272} y={122} scale={0.68} swayClass="lotus-sway-4" stemHeight={38} isBud />
-            <GraphicLotus x={360} y={114} scale={0.76} swayClass="lotus-sway-2" stemHeight={46} />
-            <GraphicLotus x={485} y={120} scale={0.68} swayClass="lotus-sway-3" stemHeight={42} />
-            <GraphicLotus x={575} y={126} scale={0.6} swayClass="lotus-sway-1" stemHeight={34} isBud />
-            <GraphicLotus x={865} y={126} scale={0.6} swayClass="lotus-sway-2" stemHeight={34} isBud />
-            <GraphicLotus x={955} y={118} scale={0.7} swayClass="lotus-sway-4" stemHeight={44} />
-            <GraphicLotus x={1085} y={114} scale={0.74} swayClass="lotus-sway-1" stemHeight={46} />
-            <GraphicLotus x={1165} y={122} scale={0.66} swayClass="lotus-sway-3" stemHeight={38} isBud />
-            <GraphicLotus x={1245} y={104} scale={0.82} swayClass="lotus-sway-2" stemHeight={56} />
-            <GraphicLotus x={1355} y={112} scale={0.76} swayClass="lotus-sway-4" stemHeight={48} />
+            <GraphicFlower theme={gTheme} x={72} y={108} scale={0.78} swayClass="lotus-sway-1" stemHeight={52} />
+            <GraphicFlower theme={gTheme} x={148} y={92} scale={0.92} swayClass="lotus-sway-2" stemHeight={68} />
+            <GraphicFlower theme={gTheme} x={218} y={114} scale={0.72} swayClass="lotus-sway-3" stemHeight={46} />
+            <GraphicFlower theme={gTheme} x={272} y={122} scale={0.68} swayClass="lotus-sway-4" stemHeight={38} isBud />
+            <GraphicFlower theme={gTheme} x={360} y={114} scale={0.76} swayClass="lotus-sway-2" stemHeight={46} />
+            <GraphicFlower theme={gTheme} x={485} y={120} scale={0.68} swayClass="lotus-sway-3" stemHeight={42} />
+            <GraphicFlower theme={gTheme} x={575} y={126} scale={0.6} swayClass="lotus-sway-1" stemHeight={34} isBud />
+            <GraphicFlower theme={gTheme} x={865} y={126} scale={0.6} swayClass="lotus-sway-2" stemHeight={34} isBud />
+            <GraphicFlower theme={gTheme} x={955} y={118} scale={0.7} swayClass="lotus-sway-4" stemHeight={44} />
+            <GraphicFlower theme={gTheme} x={1085} y={114} scale={0.74} swayClass="lotus-sway-1" stemHeight={46} />
+            <GraphicFlower theme={gTheme} x={1165} y={122} scale={0.66} swayClass="lotus-sway-3" stemHeight={38} isBud />
+            <GraphicFlower theme={gTheme} x={1245} y={104} scale={0.82} swayClass="lotus-sway-2" stemHeight={56} />
+            <GraphicFlower theme={gTheme} x={1355} y={112} scale={0.76} swayClass="lotus-sway-4" stemHeight={48} />
           </svg>
         </div>
       </div>
 
-      {/* Modal นโยบายความเป็นส่วนตัว */}
+      {/* Modal นโยบายความเป็นส่วนตัว (PDPA) */}
       {showPrivacy && (
         <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
           <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-gold-200 pb-3">
               <h3 className="font-display text-xl font-bold text-navy-900 flex items-center gap-2">
                 <Shield className="w-6 h-6 text-gold-600" />
-                นโยบายความเป็นส่วนตัว
+                นโยบายความเป็นส่วนตัว (PDPA)
               </h3>
               <button
                 type="button"
@@ -392,7 +397,7 @@ export default function AppFooter({
                 ผู้เกษียณแต่ละท่านสามารถเข้าถึงได้เฉพาะข้อมูลของตนเอง และมีเพียงผู้ดูแลระบบ/ทีมงานตัดต่อที่ได้รับมอบหมายเท่านั้นที่สามารถดาวน์โหลดข้อมูลไปจัดทำวิดีโอได้
               </p>
               <p>
-                เมื่อเสร็จสิ้นการจัดงานประจำปีแล้ว ผู้ดูแลระบบจะดำเนินการลบบัญชีผู้ใช้และไฟล์ภาพถ่ายทั้งหมดออกจากระบบเพื่อรักษาความเป็นส่วนตัวของทุกท่านครับ
+                เมื่อเสร็จสิ้นการจัดงานประจำปีแล้ว ผู้ดูแลระบบจะดำเนินการลบบัญชีผู้ใช้และไฟล์ภาพถ่ายทั้งหมดออกจากระบบเพื่อรักษาความเป็นส่วนตัวของทุกท่านตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA) ครับ
               </p>
             </div>
             <div className="text-right pt-2">

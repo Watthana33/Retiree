@@ -4,15 +4,17 @@ import {
   FileText,
   Image as ImageIcon,
   Palette,
+  Plus,
   RotateCcw,
   Save,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react'
 import {
   DEFAULT_UI_CONFIG,
   FONT_PRESETS,
-  THEME_PRESETS,
+  GRAPHIC_THEMES,
   applyThemeConfig,
   mergeUiConfig,
 } from '../lib/themeConfig'
@@ -43,10 +45,11 @@ export default function SiteSettingsModal({ settings, onClose, onSaved }) {
     })
   }
 
-  const applyPreset = (preset) => {
+  const applyGraphicTheme = (preset) => {
     setUi((prev) => {
       const next = {
         ...prev,
+        graphic_theme: preset.id,
         primary_color: preset.primary_color,
         accent_color: preset.accent_color,
         bg_color: preset.bg_color,
@@ -54,6 +57,31 @@ export default function SiteSettingsModal({ settings, onClose, onSaved }) {
       applyThemeConfig({ ui_config: next })
       return next
     })
+  }
+
+  const updateContact = (index, field, value) => {
+    setUi((prev) => {
+      const nextList = [...(prev.footer_contacts || [])]
+      nextList[index] = { ...nextList[index], [field]: value }
+      return { ...prev, footer_contacts: nextList }
+    })
+  }
+
+  const addContact = () => {
+    setUi((prev) => ({
+      ...prev,
+      footer_contacts: [
+        ...(prev.footer_contacts || []),
+        { name: '', role: 'ผู้ดูแลระบบ', phone: '' },
+      ],
+    }))
+  }
+
+  const removeContact = (index) => {
+    setUi((prev) => ({
+      ...prev,
+      footer_contacts: (prev.footer_contacts || []).filter((_, i) => i !== index),
+    }))
   }
 
   const handleLogoUpload = async (e) => {
@@ -92,6 +120,7 @@ export default function SiteSettingsModal({ settings, onClose, onSaved }) {
     setUi((prev) => {
       const next = {
         ...prev,
+        graphic_theme: DEFAULT_UI_CONFIG.graphic_theme,
         primary_color: DEFAULT_UI_CONFIG.primary_color,
         accent_color: DEFAULT_UI_CONFIG.accent_color,
         bg_color: DEFAULT_UI_CONFIG.bg_color,
@@ -385,62 +414,65 @@ export default function SiteSettingsModal({ settings, onClose, onSaved }) {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-gold-200 p-4 space-y-3 bg-cream-50/70">
-                <p className="font-display font-bold text-navy-900 text-base">
-                  ผู้ดูแลระบบ / ผู้ติดต่อคนที่ 1
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="ชื่อ-นามสกุล"
-                    value={ui.contact1_name}
-                    onChange={(e) => updateUi('contact1_name', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="ตำแหน่ง เช่น ผู้ดูแลระบบ"
-                    value={ui.contact1_role}
-                    onChange={(e) => updateUi('contact1_role', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="เบอร์โทรศัพท์"
-                    value={ui.contact1_phone}
-                    onChange={(e) => updateUi('contact1_phone', e.target.value)}
-                  />
+              {/* รายชื่อผู้ดูแลระบบใน Footer (เพิ่ม/ลบได้ไม่จำกัด) */}
+              <div className="space-y-3 pt-2 border-t border-gold-200/70">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-display font-bold text-navy-900 text-base">
+                    รายชื่อผู้ดูแลระบบที่แสดงด้านล่าง Footer ({(ui.footer_contacts || []).length} ท่าน)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={addContact}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-display font-semibold text-sm"
+                  >
+                    <Plus className="w-4 h-4" />
+                    เพิ่มผู้ดูแลระบบ
+                  </button>
                 </div>
-              </div>
 
-              <div className="rounded-xl border border-gold-200 p-4 space-y-3 bg-cream-50/70">
-                <p className="font-display font-bold text-navy-900 text-base">
-                  ผู้ดูแลระบบ / ผู้ติดต่อคนที่ 2 (เว้นว่างได้ถ้ามีคนเดียว)
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="ชื่อ-นามสกุล"
-                    value={ui.contact2_name}
-                    onChange={(e) => updateUi('contact2_name', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="ตำแหน่ง เช่น ผู้ดูแลระบบ"
-                    value={ui.contact2_role}
-                    onChange={(e) => updateUi('contact2_role', e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    className="input-senior py-2.5 text-base"
-                    placeholder="เบอร์โทรศัพท์"
-                    value={ui.contact2_phone}
-                    onChange={(e) => updateUi('contact2_phone', e.target.value)}
-                  />
-                </div>
+                {(ui.footer_contacts || []).map((c, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-gold-200 p-3.5 space-y-2.5 bg-cream-50/70"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-display font-semibold text-navy-800 text-sm">
+                        ผู้ติดต่อท่านที่ {idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeContact(idx)}
+                        className="inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-800 font-semibold"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        ลบ
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        className="input-senior py-2 text-base"
+                        placeholder="ชื่อ-นามสกุล"
+                        value={c.name || ''}
+                        onChange={(e) => updateContact(idx, 'name', e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="input-senior py-2 text-base"
+                        placeholder="ตำแหน่ง เช่น ผู้ดูแลระบบ"
+                        value={c.role || ''}
+                        onChange={(e) => updateContact(idx, 'role', e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="input-senior py-2 text-base"
+                        placeholder="เบอร์โทรศัพท์"
+                        value={c.phone || ''}
+                        onChange={(e) => updateContact(idx, 'phone', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -449,30 +481,43 @@ export default function SiteSettingsModal({ settings, onClose, onSaved }) {
           {tab === 'theme' && (
             <div className="space-y-5">
               <div>
-                <label className="label-senior">ชุดสีธีมสำเร็จรูป (คลิกเพื่อดูตัวอย่างทันที)</label>
+                <label className="label-senior">
+                  ธีมกราฟิกและดอกไม้ประจำปี (เปลี่ยนครบทั้งสีธีม + ลายพื้นหลัง + ดอกไม้ไหวด้านล่าง)
+                </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {THEME_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => applyPreset(p)}
-                      className="flex items-center gap-3 p-3 rounded-xl border-2 border-cream-200 hover:border-gold-400 bg-white text-left transition-all"
-                    >
-                      <div className="flex items-center gap-1 shrink-0">
-                        <span
-                          className="w-6 h-6 rounded-full border border-slate-200"
-                          style={{ backgroundColor: p.primary_color }}
-                        />
-                        <span
-                          className="w-6 h-6 rounded-full border border-slate-200"
-                          style={{ backgroundColor: p.accent_color }}
-                        />
-                      </div>
-                      <span className="font-display text-sm font-semibold text-navy-900">
-                        {p.name}
-                      </span>
-                    </button>
-                  ))}
+                  {GRAPHIC_THEMES.map((p) => {
+                    const selected = (ui.graphic_theme || 'banchiang') === p.id
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => applyGraphicTheme(p)}
+                        className={`flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${
+                          selected
+                            ? 'border-gold-500 bg-gold-50/80 ring-2 ring-gold-200'
+                            : 'border-cream-200 hover:border-gold-400 bg-white'
+                        }`}
+                      >
+                        <div className="flex flex-col gap-1 shrink-0 pt-0.5">
+                          <div className="flex items-center gap-1">
+                            {p.swatch.map((hex, sIdx) => (
+                              <span
+                                key={sIdx}
+                                className="w-5 h-5 rounded-full border border-slate-200"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-display text-sm font-bold text-navy-900 leading-snug">
+                            {p.name}
+                          </p>
+                          <p className="text-xs text-slate-600 mt-0.5">{p.desc}</p>
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 

@@ -581,7 +581,26 @@ export async function clearAllRetirees(retirees) {
 // PHOTO UPLOAD & DELETE
 // ============================================================================
 
+const ALLOWED_IMAGE_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+])
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024 // 15 MB
+
+function validateImageFile(file) {
+  if (!file) throw new Error('ไม่พบไฟล์รูปภาพ')
+  if (!ALLOWED_IMAGE_MIMES.has(file.type)) {
+    throw new Error('รองรับเฉพาะไฟล์รูปภาพ JPG, PNG, WEBP หรือ GIF เท่านั้น (ไม่อนุญาตไฟล์ SVG หรือไฟล์อื่น)')
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error('ขนาดไฟล์รูปภาพใหญ่เกิน 15 MB กรุณาเลือกรูปที่มีขนาดเล็กลงครับ')
+  }
+}
+
 export async function uploadRetireePhoto(userId, file, category = 'memory') {
+  validateImageFile(file)
   const compressed = await compressImageForVideo(file)
 
   if (isDemoMode) {
@@ -629,6 +648,7 @@ export async function deleteRetireePhoto(path) {
 }
 
 export async function uploadSiteLogo(file) {
+  validateImageFile(file)
   const compressed = await compressImageForVideo(file)
   if (isDemoMode) {
     return await fileToDataUrl(compressed)

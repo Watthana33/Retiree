@@ -69,6 +69,9 @@ function buildExcelRow(r, index, customFields = []) {
     'รูปความทรงจำ (จำนวน)': `${memCount}`,
     'คำบรรยายใต้รูปความทรงจำ': captionsText,
     'วันที่ส่งข้อมูล': formatDateTimeThai(r.submitted_at),
+    'การยินยอม PDPA': r.custom_answers?._pdpa_accepted
+      ? `ยินยอมแล้ว (${formatDateTimeThai(r.custom_answers._pdpa_accepted_at)})`
+      : 'ยังไม่ยืนยัน',
   }
 
   // เพิ่มคอลัมน์คำถามที่แอดมินสร้างเพิ่มเติมอัตโนมัติ

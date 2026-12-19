@@ -42,7 +42,7 @@ export default function LoginView({
       className="relative min-h-screen flex flex-col"
       style={{ backgroundColor: 'var(--theme-bg)' }}
     >
-      {ui.show_bg_pattern && <IsanBackgroundPattern />}
+      {ui.show_bg_pattern && <IsanBackgroundPattern theme={ui.graphic_theme} />}
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12">
         {/* Header Badge with Official Logo */}

@@ -1,7 +1,12 @@
 /**
- * ค่าเริ่มต้นสำหรับการตั้งค่าหน้าตา ข้อความ โลโก้ สีธีม ฟอนต์ และผู้ติดต่อ
+ * ค่าเริ่มต้นสำหรับการตั้งค่าหน้าตา ข้อความ โลโก้ สีธีม กราฟิกพื้นหลัง/ดอกไม้ ฟอนต์ และผู้ติดต่อ
  * แอดมินสามารถปรับแต่งทั้งหมดได้จากหน้า Admin Dashboard โดยไม่ต้องแก้โค้ด
  */
+export const DEFAULT_FOOTER_CONTACTS = [
+  { name: 'อ.ราเชน ชิ้นสวัสดิ์', role: 'ผู้ดูแลระบบ', phone: '086-856-7920' },
+  { name: 'อ.วัฒนา ผิวดำ', role: 'ผู้ดูแลระบบ', phone: '087-947-1485' },
+]
+
 export const DEFAULT_UI_CONFIG = {
   // ข้อความหลัก
   site_badge: 'RETIREE TRIBUTE & VIDEO DATA SYSTEM',
@@ -16,55 +21,62 @@ export const DEFAULT_UI_CONFIG = {
   logo_url: '/logo-technic.png',
   footer_logo_url: '/logo-ct-01.png',
 
-  // ธีมสีและตัวอักษร
+  // ธีมสี กราฟิกพื้นหลัง-ดอกไม้ด้านล่าง และตัวอักษร
+  graphic_theme: 'banchiang', // 'banchiang' | 'orchid' | 'dokjan' | 'marigold'
   primary_color: '#1B365D', // Navy Blue
-  accent_color: '#C59B38',  // Soft Gold
-  bg_color: '#FDFBF7',      // Off-white
+  accent_color: '#C59B38', // Soft Gold
+  bg_color: '#FDFBF7', // Off-white
   font_preset: 'sarabun_prompt', // 'sarabun_prompt' | 'prompt' | 'kanit' | 'noto_thai'
-  base_font_size: 18,       // 16 | 18 | 20
+  base_font_size: 18, // 16 | 18 | 20
   show_bg_pattern: true,
 
-  // ข้อมูล Footer และผู้ดูแลระบบ
+  // ข้อมูล Footer และรายชื่อผู้ดูแลระบบ (เพิ่ม/ลบได้ไม่จำกัด)
   footer_badge: 'Computer Technology',
-  footer_developer: 'พัฒนาระบบโดย แผนกวิชาเทคโนโลยีคอมพิวเตอร์ วิทยาลัยเทคนิคอุดรธานี',
-  contact1_name: 'อ.ราเชน ชิ้นสวัสดิ์',
-  contact1_role: 'ผู้ดูแลระบบ',
-  contact1_phone: '086-856-7920',
-  contact2_name: 'อ.วัฒนา ผิวดำ',
-  contact2_role: 'ผู้ดูแลระบบ',
-  contact2_phone: '087-947-1485',
+  footer_developer:
+    'พัฒนาระบบโดย แผนกวิชาเทคโนโลยีคอมพิวเตอร์ วิทยาลัยเทคนิคอุดรธานี',
+  footer_contacts: DEFAULT_FOOTER_CONTACTS,
 }
 
-export const THEME_PRESETS = [
+export const GRAPHIC_THEMES = [
   {
-    id: 'navy_gold',
-    name: 'น้ำเงินกรมท่า - ทอง (ค่าเริ่มต้น)',
+    id: 'banchiang',
+    name: 'ลายก้นหอยบ้านเชียง & ทะเลบัวแดง',
+    desc: 'น้ำเงินกรมท่า - ทองอ่อน (ค่าเริ่มต้นเอกลักษณ์อุดรธานี)',
     primary_color: '#1B365D',
     accent_color: '#C59B38',
     bg_color: '#FDFBF7',
+    swatch: ['#1B365D', '#C59B38', '#D94B7A'],
   },
   {
-    id: 'maroon_gold',
-    name: 'แดงเลือดหมู - ทอง (วิทยาลัยเทคนิค)',
-    primary_color: '#7A1C24',
-    accent_color: '#C59B38',
-    bg_color: '#FDFBF7',
+    id: 'orchid',
+    name: 'ดอกกล้วยไม้ (Orchid Elegance)',
+    desc: 'ม่วงครามหรูหรา - ทองอ่อน ละมุนสง่างาม',
+    primary_color: '#4A2366',
+    accent_color: '#C89B3C',
+    bg_color: '#FCF9FE',
+    swatch: ['#4A2366', '#B84BB8', '#C89B3C'],
   },
   {
-    id: 'emerald_gold',
-    name: 'เขียวมรกต - ทอง (อบอุ่น)',
-    primary_color: '#144D3F',
-    accent_color: '#C59B38',
-    bg_color: '#FAFBF8',
+    id: 'dokjan',
+    name: 'ดอกจาน / ทองกวาว (Isan Blossom)',
+    desc: 'แดงอิฐอบอุ่น - ส้มทอง สดใสทรงคุณค่า',
+    primary_color: '#7A2518',
+    accent_color: '#D97706',
+    bg_color: '#FEFBF6',
+    swatch: ['#7A2518', '#EA580C', '#D97706'],
   },
   {
-    id: 'indigo_gold',
-    name: 'ม่วงคราม - ทอง (สง่างาม)',
-    primary_color: '#2D2A5E',
-    accent_color: '#C89D3C',
-    bg_color: '#FBF9FD',
+    id: 'marigold',
+    name: 'ดอกดาวเรือง (Golden Marigold)',
+    desc: 'เขียวมรกตเข้ม - เหลืองทอง รุ่งเรืองอบอุ่น',
+    primary_color: '#164A3E',
+    accent_color: '#D49B1A',
+    bg_color: '#FFFDF5',
+    swatch: ['#164A3E', '#F59E0B', '#D49B1A'],
   },
 ]
+
+export const THEME_PRESETS = GRAPHIC_THEMES
 
 export const FONT_PRESETS = [
   {
@@ -114,9 +126,34 @@ function shadeHex(hex, percent) {
 }
 
 export function mergeUiConfig(settings) {
+  const saved = settings?.ui_config || {}
+
+  // รองรับทั้งรูปแบบใหม่ footer_contacts[] และข้อมูลเดิม contact1_*/contact2_*
+  let contacts = DEFAULT_FOOTER_CONTACTS
+  if (Array.isArray(saved.footer_contacts) && saved.footer_contacts.length > 0) {
+    contacts = saved.footer_contacts
+  } else if (saved.contact1_name || saved.contact2_name) {
+    contacts = []
+    if (saved.contact1_name) {
+      contacts.push({
+        name: saved.contact1_name,
+        role: saved.contact1_role || 'ผู้ดูแลระบบ',
+        phone: saved.contact1_phone || '',
+      })
+    }
+    if (saved.contact2_name) {
+      contacts.push({
+        name: saved.contact2_name,
+        role: saved.contact2_role || 'ผู้ดูแลระบบ',
+        phone: saved.contact2_phone || '',
+      })
+    }
+  }
+
   return {
     ...DEFAULT_UI_CONFIG,
-    ...(settings?.ui_config || {}),
+    ...saved,
+    footer_contacts: contacts,
   }
 }
 
