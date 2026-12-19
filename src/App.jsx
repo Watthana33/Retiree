@@ -67,6 +67,14 @@ export default function App() {
     bootstrap()
   }, [])
 
+  // หากล็อกอินเป็น Admin อยู่แล้วให้ปรับ URL เป็น /admin เสมอเพื่อไม่ให้สับสน
+  useEffect(() => {
+    if (session?.role === 'admin' && !isAdminPath(pathname)) {
+      window.history.replaceState({}, '', '/admin')
+      setPathname('/admin')
+    }
+  }, [session, pathname])
+
   const handleLoginSuccess = async (newSession) => {
     setSession(newSession)
     if (newSession.role === 'retiree') {

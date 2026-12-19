@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Briefcase,
   Camera,
@@ -94,6 +94,10 @@ export default function RetireeForm({
         : {},
   }))
 
+  const draftKey = `retire_draft_v2_${initialRetiree.id}`
+  const stepScrollsRef = useRef({})
+  const restoredOnceRef = useRef(false)
+
   // view: 'step' | 'review' | 'thankyou'
   const [view, setView] = useState(
     initialRetiree.status === 'submitted' ? 'thankyou' : 'step'
@@ -103,44 +107,95 @@ export default function RetireeForm({
   const [uploadingPortrait, setUploadingPortrait] = useState(false)
   const [uploadingMemories, setUploadingMemories] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
+  const [draftSavedAt, setDraftSavedAt] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
   const refYearBE = settings?.event_year_be || getCurrentYearBE()
   const computedYears = calculateYearsOfService(form.start_year_be, refYearBE)
 
-  // เก็บ Draft ชั่วคราวใน localStorage กันหน้าจอรีเฟรช
-  const draftKey = `retire_draft_${initialRetiree.id}`
+  // กู้คืนข้อมูลที่กรอกค้างไว้ + ขั้นตอนล่าสุด + ตำแหน่ง Scroll ล่าสุดจาก localStorage (เหมือน Shopee/Lazada)
   useEffect(() => {
+    if (restoredOnceRef.current) return
+    restoredOnceRef.current = true
     try {
       const savedDraft = localStorage.getItem(draftKey)
       if (savedDraft && initialRetiree.status !== 'submitted') {
         const parsed = JSON.parse(savedDraft)
-        setForm((prev) => ({
-          ...prev,
-          ...parsed,
-          custom_answers: {
-            ...prev.custom_answers,
-            ...(parsed.custom_answers || {}),
-          },
-          portrait_photo: prev.portrait_photo || parsed.portrait_photo,
-          memory_photos:
-            prev.memory_photos.length > 0
-              ? prev.memory_photos
-              : parsed.memory_photos || [],
-        }))
+        if (parsed.form) {
+          setForm((prev) => ({
+            ...prev,
+            ...parsed.form,
+            custom_answers: {
+              ...prev.custom_answers,
+              ...(parsed.form.custom_answers || {}),
+            },
+            portrait_photo: prev.portrait_photo || parsed.form.portrait_photo,
+          }))
+        }
+        if (parsed.stepScrolls && typeof parsed.stepScrolls === 'object') {
+          stepScrollsRef.current = parsed.stepScrolls
+        }
+        if (parsed.view === 'review') {
+          setView('review')
+        } else if (
+          typeof parsed.stepIndex === 'number' &&
+          parsed.stepIndex >= 0 &&
+          parsed.stepIndex < activeSteps.length
+        ) {
+          setStepIndex(parsed.stepIndex)
+          const stepId = activeSteps[parsed.stepIndex]?.id
+          const savedY = stepId ? stepScrollsRef.current[stepId] : 0
+          if (savedY > 60) {
+            setTimeout(() => {
+              window.scrollTo({ top: savedY, behavior: 'smooth' })
+            }, 150)
+          }
+        }
+        setSaveMessage('กู้คืนข้อมูลและตำแหน่งที่ท่านกรอกค้างไว้เรียบร้อยแล้ว')
+        setTimeout(() => setSaveMessage(''), 4000)
       }
     } catch {
       // ignore
     }
-  }, [draftKey, initialRetiree.status])
+  }, [draftKey, initialRetiree.status, activeSteps])
 
+  // บันทึกข้อมูล Draft + ขั้นตอนปัจจุบัน + ตำแหน่ง Scroll ลง localStorage อัตโนมัติทุกครั้งที่แก้ไข
   useEffect(() => {
+    if (view === 'thankyou') return
     try {
-      localStorage.setItem(draftKey, JSON.stringify(form))
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          form,
+          stepIndex,
+          view,
+          stepScrolls: stepScrollsRef.current,
+          updatedAt: Date.now(),
+        })
+      )
+      const now = new Date()
+      setDraftSavedAt(
+        `${String(now.getHours()).padStart(2, '0')}:${String(
+          now.getMinutes()
+        ).padStart(2, '0')} น.`
+      )
     } catch {
       // ignore quota
     }
-  }, [draftKey, form])
+  }, [draftKey, form, stepIndex, view])
+
+  // จำตำแหน่ง Scroll ของขั้นตอนที่กำลังดูอยู่แบบ Real-time
+  useEffect(() => {
+    if (view !== 'step') return
+    const activeId = activeSteps[stepIndex]?.id
+    if (!activeId) return
+
+    const onScroll = () => {
+      stepScrollsRef.current[activeId] = window.scrollY
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [view, stepIndex, activeSteps])
 
   const getFieldValue = (field) => {
     if (field.builtin) return form[field.key] ?? ''
@@ -213,27 +268,47 @@ export default function RetireeForm({
     return true
   }
 
+  const jumpToStep = (targetIndex, restoreScroll = false) => {
+    // บันทึกตำแหน่งปัจจุบันของขั้นตอนเดิมก่อนย้าย
+    if (view === 'step' && currentStep?.id) {
+      stepScrollsRef.current[currentStep.id] = window.scrollY
+    }
+    setErrorMessage('')
+    setView('step')
+    setStepIndex(targetIndex)
+    const targetId = activeSteps[targetIndex]?.id
+    const savedY = restoreScroll && targetId ? stepScrollsRef.current[targetId] || 0 : 0
+    setTimeout(() => {
+      window.scrollTo({ top: savedY, behavior: 'smooth' })
+    }, 60)
+  }
+
   const handleNext = async () => {
     if (!validateCurrentStep()) return
+    if (currentStep?.id) {
+      stepScrollsRef.current[currentStep.id] = window.scrollY
+    }
     const ok = await persistProgress('in_progress')
     if (!ok) return
     if (stepIndex < activeSteps.length - 1) {
+      // ไปขั้นตอนถัดไป -> เริ่มที่ด้านบนสุดของหน้านั้นเสมอ
       setStepIndex((i) => i + 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       setView('review')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handlePrev = () => {
     setErrorMessage('')
     if (view === 'review') {
-      setView('step')
-      setStepIndex(Math.max(0, activeSteps.length - 1))
+      const lastIdx = Math.max(0, activeSteps.length - 1)
+      jumpToStep(lastIdx, true)
     } else if (stepIndex > 0) {
-      setStepIndex((i) => i - 1)
+      // ย้อนกลับไปขั้นตอนก่อนหน้า -> กลับไปยังตำแหน่ง Scroll ล่าสุดของขั้นตอนนั้น
+      jumpToStep(stepIndex - 1, true)
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleFinalSubmit = async () => {
@@ -634,9 +709,9 @@ export default function RetireeForm({
                   key={s.id}
                   type="button"
                   onClick={() => {
-                    setView('step')
-                    setStepIndex(idx)
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    // ถ้าย้อนกลับไปขั้นก่อนหน้า ให้จำตำแหน่งล่าสุด; ถ้ากดไปขั้นถัดไป ให้เริ่มด้านบนสุด
+                    const goingBack = view === 'review' || idx < stepIndex
+                    jumpToStep(idx, goingBack)
                   }}
                   className="relative z-10 flex flex-col items-center gap-2 flex-1 group"
                 >
@@ -678,6 +753,14 @@ export default function RetireeForm({
           {view === 'review' && (
             <div className="mt-4 text-center rounded-xl bg-gold-50 border border-gold-200 py-2 px-4 font-display font-semibold text-navy-900">
               ขั้นตอนสุดท้าย: ตรวจสอบความถูกต้องของข้อมูลทั้งหมดก่อนกดยืนยันส่ง
+            </div>
+          )}
+          {draftSavedAt && view !== 'review' && (
+            <div className="mt-3 flex items-center justify-center gap-1.5 text-xs sm:text-sm text-emerald-700 font-medium">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>
+                ระบบบันทึกข้อมูลอัตโนมัติลงเครื่องไว้แล้ว ({draftSavedAt}) — หากมีสายเข้าหรือเผลอปิดหน้าจอ ข้อมูลจะไม่หายครับ
+              </span>
             </div>
           )}
         </div>
