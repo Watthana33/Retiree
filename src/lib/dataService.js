@@ -274,7 +274,11 @@ export async function loginAdmin(email, password) {
     password: cleanPass,
   })
   if (error) {
-    throw new Error('อีเมลหรือรหัสผ่านแอดมินไม่ถูกต้อง')
+    const msg = error.message || ''
+    if (msg.toLowerCase().includes('invalid login credentials')) {
+      throw new Error('อีเมลหรือรหัสผ่านแอดมินไม่ถูกต้อง')
+    }
+    throw new Error(`เข้าสู่ระบบไม่สำเร็จ (${msg})`)
   }
 
   const { data: adminRow } = await supabase
