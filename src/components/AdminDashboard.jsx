@@ -694,25 +694,25 @@ export default function AdminDashboard({
       </main>
 
       {/* ===================================================================
-          MODAL: สร้างบัญชีผู้เกษียณใหม่
+          MODAL: สร้างบัญชีผู้เกษียณใหม่ (Responsive ทุกอุปกรณ์: Mobile / Tablet / iPad / PC)
       =================================================================== */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg card-elegant p-6 sm:p-7 shadow-2xl">
-            <h2 className="font-display text-2xl font-bold text-navy-900 mb-1">
+        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-900 mb-1">
               สร้างบัญชีผู้เกษียณใหม่
             </h2>
-            <p className="text-base text-slate-600 mb-5">
+            <p className="text-sm sm:text-base text-slate-600 mb-4">
               กำหนดรหัสผู้ใช้สั้นๆ และ PIN 6 หลัก เพื่อนำไปมอบให้กับผู้เกษียณครับ
             </p>
 
             <form onSubmit={handleCreateAccount} className="space-y-4">
               <div>
-                <label className="label-senior">ชื่อเรียก / ชื่อ-นามสกุลผู้เกษียณ *</label>
+                <label className="label-senior text-base">ชื่อเรียก / ชื่อ-นามสกุลผู้เกษียณ *</label>
                 <input
                   type="text"
                   required
-                  className="input-senior"
+                  className="input-senior py-2.5 sm:py-3 text-base"
                   placeholder="เช่น คุณสมชาย ใจดี"
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
@@ -720,24 +720,24 @@ export default function AdminDashboard({
               </div>
 
               <div>
-                <label className="label-senior">แผนก / หน่วยงาน (ไม่บังคับ)</label>
+                <label className="label-senior text-base">แผนก / หน่วยงาน (ไม่บังคับ)</label>
                 <input
                   type="text"
-                  className="input-senior"
-                  placeholder="เช่น ฝ่ายบริหารทั่วไป"
+                  className="input-senior py-2.5 sm:py-3 text-base"
+                  placeholder="เช่น แผนกวิชาเทคโนโลยีคอมพิวเตอร์"
                   value={newDept}
                   onChange={(e) => setNewDept(e.target.value)}
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="label-senior">รหัสผู้ใช้ (ภาษาอังกฤษ) *</label>
+                  <label className="label-senior text-base">รหัสผู้ใช้ (ภาษาอังกฤษ) *</label>
                   <input
                     type="text"
                     required
-                    className="input-senior font-mono"
-                    placeholder="เช่น retire01 หรือ somchai"
+                    className="input-senior py-2.5 sm:py-3 text-base font-mono"
+                    placeholder="เช่น retire01"
                     value={newUsername}
                     onChange={(e) =>
                       setNewUsername(e.target.value.replace(/[^a-zA-Z0-9._-]/g, ''))
@@ -746,20 +746,20 @@ export default function AdminDashboard({
                 </div>
 
                 <div>
-                  <label className="label-senior">รหัส PIN 6 หลัก *</label>
+                  <label className="label-senior text-base">รหัส PIN 6 หลัก *</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       required
                       minLength={6}
-                      className="input-senior font-mono tracking-widest"
+                      className="input-senior py-2.5 sm:py-3 text-base font-mono tracking-widest min-w-0"
                       value={newPin}
                       onChange={(e) => setNewPin(e.target.value)}
                     />
                     <button
                       type="button"
                       onClick={() => setNewPin(generatePin6())}
-                      className="px-3 rounded-xl border-2 border-navy-200 hover:bg-cream-100 text-navy-800"
+                      className="px-3 rounded-xl border-2 border-navy-200 hover:bg-cream-100 text-navy-800 shrink-0"
                       title="สุ่ม PIN ใหม่"
                     >
                       <RefreshCw className="w-5 h-5" />
@@ -769,48 +769,33 @@ export default function AdminDashboard({
               </div>
 
               <div>
-                <label className="label-senior">
-                  ลิงก์โฟลเดอร์ Google Drive (สำหรับส่งรูปเพิ่มเติมมากกว่า 10 รูป)
-                </label>
-                <p className="helper-senior">
-                  วางลิงก์โฟลเดอร์ Google Drive ที่ตั้งค่าแชร์แบบ "ทุกคนที่มีลิงก์แก้ไข/เพิ่มไฟล์ได้" (เว้นว่างได้หากไม่ใช้งาน)
-                </p>
-                <input
-                  type="url"
-                  className="input-senior text-base"
-                  placeholder="https://drive.google.com/drive/folders/..."
-                  value={editDriveUrl}
-                  onChange={(e) => setEditDriveUrl(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="label-senior">
+                <label className="label-senior text-base">
                   ลิงก์โฟลเดอร์ Google Drive เฉพาะของท่านนี้ (ไม่บังคับ)
                 </label>
-                <p className="helper-senior">
+                <p className="text-sm text-slate-600 mb-1.5 leading-relaxed">
                   วางลิงก์โฟลเดอร์ย่อยของท่านนี้ เพื่อไม่ให้รูปปนกับท่านอื่น (หากเว้นว่างจะใช้โฟลเดอร์รวมของงานแทน)
                 </p>
                 <input
                   type="url"
-                  className="input-senior text-base"
+                  className="input-senior py-2.5 sm:py-3 text-base"
                   placeholder="https://drive.google.com/drive/folders/..."
                   value={newDriveUrl}
                   onChange={(e) => setNewDriveUrl(e.target.value)}
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 pt-3 border-t border-gold-200/70">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="btn-outline py-2.5 px-5 text-base"
+                  className="btn-outline py-2.5 px-5 text-base w-full sm:w-auto"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="btn-primary py-2.5 px-6 text-base"
+                  className="btn-primary py-2.5 px-6 text-base w-full sm:w-auto"
                 >
                   <Plus className="w-5 h-5" />
                   {creating ? 'กำลังสร้าง...' : 'สร้างบัญชี'}
@@ -840,8 +825,8 @@ export default function AdminDashboard({
           MODAL: ล้างข้อมูลทั้งหมดเมื่อจบงานประจำปี
       =================================================================== */}
       {showClearAllModal && (
-        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg card-elegant p-6 sm:p-7 shadow-2xl border-2 border-red-200">
+        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl border-2 border-red-200">
             <div className="flex items-center gap-3 text-red-700 mb-3">
               <AlertTriangle className="w-8 h-8 shrink-0" />
               <h2 className="font-display text-2xl font-bold">
@@ -897,8 +882,8 @@ export default function AdminDashboard({
           MODAL: แก้ไขลิงก์ Google Drive ส่วนตัวของแต่ละคน
       =================================================================== */}
       {editingDriveRetiree && (
-        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg card-elegant p-6 sm:p-7 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl">
             <h2 className="font-display text-2xl font-bold text-navy-900 mb-1">
               ลิงก์ Google Drive ส่วนตัว
             </h2>
@@ -947,8 +932,8 @@ export default function AdminDashboard({
           MODAL: รีเซ็ตรหัส PIN ผู้เกษียณ (เข้ารหัส bcrypt/SHA-256 ทันที)
       =================================================================== */}
       {resettingRetiree && (
-        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md card-elegant p-6 sm:p-7 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl">
             <h2 className="font-display text-2xl font-bold text-navy-900 mb-1 flex items-center gap-2">
               <KeyRound className="w-6 h-6 text-gold-600" />
               รีเซ็ตรหัส PIN ใหม่
@@ -1009,8 +994,8 @@ export default function AdminDashboard({
           MODAL: แสดงรหัสผ่านครั้งเดียวหลังสร้างบัญชีหรือรีเซ็ต PIN (Zero Plaintext Storage)
       =================================================================== */}
       {oneTimeCreds && (
-        <div className="fixed inset-0 z-50 bg-navy-900/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg card-elegant p-6 sm:p-7 shadow-2xl border-2 border-gold-300 space-y-4">
+        <div className="fixed inset-0 z-50 bg-navy-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl border-2 border-gold-300 space-y-4">
             <div className="flex items-center gap-2.5 text-emerald-700">
               <ShieldCheck className="w-7 h-7 shrink-0" />
               <h2 className="font-display text-2xl font-bold text-navy-900">

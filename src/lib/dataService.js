@@ -3,6 +3,7 @@ import {
   supabaseSignUpClient,
   isDemoMode,
   usernameToEmail,
+  adminUsernameToEmail,
 } from './supabase'
 import { compressImageForVideo, fileToDataUrl } from './exportUtils'
 import { getCurrentYearBE } from './thaiDate'
@@ -239,12 +240,12 @@ export async function loginRetiree(username, pin) {
   }
 }
 
-export async function loginAdmin(email, password) {
-  const cleanEmail = String(email || '').trim().toLowerCase()
+export async function loginAdmin(emailOrUsername, password) {
+  const cleanEmail = adminUsernameToEmail(emailOrUsername)
   const cleanPass = String(password || '').trim()
 
   if (!cleanEmail || !cleanPass) {
-    throw new Error('กรุณากรอกอีเมลและรหัสผ่านแอดมินให้ครบถ้วน')
+    throw new Error('กรุณากรอกชื่อผู้ใช้/อีเมล และรหัสผ่านแอดมินให้ครบถ้วน')
   }
 
   if (isDemoMode) {
@@ -660,12 +661,12 @@ export async function listAdmins() {
 
 export async function createAdminAccount({ full_name, email, password }) {
   const cleanName = String(full_name || '').trim()
-  const cleanEmail = String(email || '').trim().toLowerCase()
+  const cleanEmail = adminUsernameToEmail(email)
   const cleanPass = String(password || '').trim()
 
   if (!cleanName) throw new Error('กรุณากรอกชื่อ-นามสกุลผู้ดูแลระบบ')
-  if (!cleanEmail || !cleanEmail.includes('@')) {
-    throw new Error('กรุณากรอกอีเมลให้ถูกต้อง')
+  if (!cleanEmail || cleanEmail.split('@')[0].length < 2) {
+    throw new Error('กรุณากรอกชื่อผู้ใช้ (ภาษาอังกฤษอย่างน้อย 2 ตัวอักษร) หรืออีเมลให้ถูกต้อง')
   }
   if (!cleanPass || cleanPass.length < 6) {
     throw new Error('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')

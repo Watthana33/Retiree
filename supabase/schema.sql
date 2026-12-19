@@ -87,12 +87,17 @@ create or replace function public.is_admin()
 returns boolean
 language sql
 security definer
+set search_path = public
 stable
 as $$
   select exists (
     select 1 from public.admin_users where user_id = auth.uid()
   );
 $$;
+
+grant usage on schema public to anon, authenticated;
+grant select on public.system_settings to anon;
+grant all on public.admin_users, public.system_settings, public.retirees to authenticated;
 
 -- 5. ฟังก์ชันสำหรับ Admin ลบบัญชีผู้เกษียณออกจากทั้ง public.retirees และ auth.users
 create or replace function public.admin_delete_retiree(target_user_id uuid)

@@ -12,6 +12,7 @@ import {
   deleteAdminAccount,
   listAdmins,
 } from '../lib/dataService'
+import { formatAdminDisplayId } from '../lib/supabase'
 
 export default function AdminTeamModal({ currentUserId, onClose, onNotify }) {
   const [admins, setAdmins] = useState([])
@@ -143,7 +144,7 @@ export default function AdminTeamModal({ currentUserId, onClose, onNotify }) {
                           )}
                         </div>
                         <p className="font-mono text-sm text-slate-600 truncate">
-                          {a.email}
+                          {formatAdminDisplayId(a.email)}
                         </p>
                       </div>
 
@@ -188,12 +189,14 @@ export default function AdminTeamModal({ currentUserId, onClose, onNotify }) {
               </div>
 
               <div>
-                <label className="label-senior text-base">อีเมลสำหรับเข้าสู่ระบบ *</label>
+                <label className="label-senior text-base">
+                  ชื่อผู้ใช้ (Username) หรืออีเมล *
+                </label>
                 <input
-                  type="email"
+                  type="text"
                   required
                   className="input-senior py-2.5 text-base font-mono"
-                  placeholder="name@udtc.ac.th"
+                  placeholder="เช่น rachen, mos หรือ name@..."
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />

@@ -159,14 +159,14 @@ export default function LoginView({
 
                 <div>
                   <label className="label-senior" htmlFor="admin-email">
-                    อีเมลผู้ดูแลระบบ
+                    ชื่อผู้ใช้ (Username) หรืออีเมลผู้ดูแลระบบ
                   </label>
                   <input
                     id="admin-email"
-                    type="email"
-                    autoComplete="email"
+                    type="text"
+                    autoComplete="username"
                     className="input-senior"
-                    placeholder="admin@your-org.com"
+                    placeholder="เช่น rachen, mos หรือ watthana@udontech.ac.th"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                     required

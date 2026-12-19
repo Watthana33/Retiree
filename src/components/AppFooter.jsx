@@ -368,8 +368,8 @@ export default function AppFooter({
 
       {/* Modal นโยบายความเป็นส่วนตัว */}
       {showPrivacy && (
-        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg card-elegant p-6 sm:p-7 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-navy-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto card-elegant p-5 sm:p-7 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-gold-200 pb-3">
               <h3 className="font-display text-xl font-bold text-navy-900 flex items-center gap-2">
                 <Shield className="w-6 h-6 text-gold-600" />
